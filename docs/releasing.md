@@ -36,6 +36,53 @@ Commits on `main` must follow [Conventional Commits](https://www.conventionalcom
 
 If you squash-merge pull requests, only the squashed commit message counts. Give the pull request a conventional title, and in the repository's pull request settings choose the pull request title as the default squash commit message.
 
+## Check pull request titles
+
+The `pr-title` workflow checks every pull request title when the pull request is opened, when its title is edited and when commits are pushed. It needs no setup.
+
+A title must look like `<type>: <description>`, for example `feat: add CSV export`. A scope and a `!` are optional: `feat(api)!: remove the v1 API`. The type must be lowercase and one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` or `revert`. The scope can be anything.
+
+If the check fails, open it to see the reason, then edit the title. The check runs again by itself; there is no need to push a commit.
+
+Only the title is checked, so the check is useful if you squash-merge with the pull request title as the commit message, as described above. Merge commits and rebase merges keep the original commits, which are not checked.
+
+### Make the check required
+
+By default a failed check is only a warning. To block merging:
+
+1. Add the `RELEASE_PLEASE_TOKEN` secret first (see [above](#when-to-add-release_please_token)). Without it, the check never runs on release pull requests and they cannot be merged.
+2. Open a pull request, so that GitHub knows the check.
+3. In **Settings > Rules > Rulesets**, create a branch ruleset that targets `main`, enable **Require status checks to pass** and add `pr-title`.
+
+If a release pull request was already open when you added the secret, close and reopen it to start the check.
+
+### Change the accepted types
+
+Add a `types` list to the step in `.github/workflows/pr-title.yml`. It replaces the default list, so include every type you want to keep. This example adds `deps`:
+
+```yaml
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            style
+            refactor
+            perf
+            test
+            build
+            ci
+            chore
+            revert
+            deps
+```
+
+Keep `chore`, which release pull requests use. The action has [other options](https://github.com/amannn/action-semantic-pull-request#configuration), for example to restrict scopes.
+
 ## Publish a release
 
 1. Open the pull request titled `chore(main): release <version>`. It appears after the first `fix`, `feat` or breaking change, and is updated as more commits are merged.
