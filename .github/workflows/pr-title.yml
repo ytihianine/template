@@ -1,0 +1,24 @@
+name: pr-title
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      # Check again when the title changes.
+      - edited
+      # Results are attached to the latest commit, so check again on each push.
+      - synchronize
+
+permissions: {}
+
+jobs:
+  # Branch protection refers to this job name.
+  pr-title:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
